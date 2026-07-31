@@ -1,7 +1,8 @@
+import { PatientCard } from "@/components/patient/PatientCard";
+import { patients } from "@/data/patients";
 import { Users } from "lucide-react"
 import { motion } from "framer-motion"
 
-import { PatientCardPlaceholder } from "@/components/ui/patient-card-placeholder"
 import { SearchInput } from "@/components/ui/search-input"
 import { SectionHeader } from "@/components/ui/section-header"
 import { getGreeting } from "@/hooks/use-greeting"
@@ -39,8 +40,12 @@ export function WorkspacePage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((index) => (
-            <PatientCardPlaceholder key={index} index={index} />
+          {patients.map((patient) => (
+            <PatientCard
+              key={patient.id}
+              patient={patient}
+              onClick={() => console.log(patient.name)}
+            />
           ))}
         </div>
 
