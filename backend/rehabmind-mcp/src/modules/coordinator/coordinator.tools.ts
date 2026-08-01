@@ -5,6 +5,7 @@ import {
 } from "@nitrostack/core";
 
 import { patients } from "../../data/patients.js";
+import { generateTherapyPlan } from "../../services/gemini.service.js";
 
 export class CoordinatorTools {
   @Tool({
@@ -18,7 +19,7 @@ export class CoordinatorTools {
     input: { patientId: string },
     ctx: ExecutionContext
   ) {
-    ctx.logger.info("Generating therapy plan", {
+    ctx.logger.info("Generating AI therapy plan", {
       patientId: input.patientId,
     });
 
@@ -33,16 +34,22 @@ export class CoordinatorTools {
       };
     }
 
-    return {
-      success: true,
-      therapyPlan: {
+    try {
+      const aiPlan = await generateTherapyPlan(patient);
+
+      return {
+        success: true,
         patient: patient.name,
         diagnosis: patient.diagnosis,
-        goals: patient.therapyGoals,
-        precautions: patient.precautions,
-        medications: patient.medications,
-        therapistNotes: patient.therapistNotes,
-      },
-    };
+        therapyPlan: aiPlan,
+      };
+    } catch (error: any) {
+      ctx.logger.error("Gemini Error", error);
+
+      return {
+        success: false,
+        message: "Failed to generate AI therapy plan.",
+      };
+    }
   }
 }
